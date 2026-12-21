@@ -4,11 +4,57 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عيادة المصاريف</title>
-<meta name="description" content="عيادة المصاريف: قروشك في أمان">
 <meta name="theme-color" content="#4F46E5">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="عيادة المصاريف">
 <link rel="manifest" href="manifest.json">
 <link rel="icon" type="image/png" href="icon.png">
+<link rel="apple-touch-icon" href="icon.png">
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="top"><div class="top-in">
+  <div class="brand"><img src="icon.png" alt="" width="36" height="36"><h1>عيادة المصاريف</h1></div>
+  <div class="tools">
+    <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع"></button>
+    <button class="icon-btn" id="setBtn" aria-label="الإعدادات">⚙️</button>
+  </div>
+</div></header>
+
+<main id="app">
+  <div id="alerts"></div>
+  <section class="card hero ok" id="hero">
+    <div class="lbl" id="heroLbl">الآمن للصرف اليوم</div>
+    <div class="big"><span id="heroNum" class="num">0</span><small>ج.م</small></div>
+    <div class="track"><i id="heroBar"></i></div>
+    <div class="meta" id="heroMeta"></div>
+  </section>
+  <section class="quick" id="quick"></section>
+  <section class="summary" id="summary"></section>
+  <section id="views">
+    <div class="view" id="v-ov"></div>
+    <div class="view" id="v-subs"></div>
+    <div class="view" id="v-hist">
+      <div class="search"><input id="q" type="search" placeholder="ابحث في المصاريف..."></div>
+      <div class="chips scroll" id="hChips"></div>
+      <div class="hsum" id="hSum"></div>
+      <ul class="list" id="list"></ul>
+    </div>
+  </section>
+</main>
+
+<nav class="bnav" id="nav">
+  <i class="ind" id="ind"></i>
+  <button data-i="0" class="on">🩺<span>الكشف</span></button>
+  <button data-i="1">💊<span>العلاج الشهري</span></button>
+  <button data-i="2">📋<span>الملف الطبي</span></button>
+</nav>
+
+<div id="backdrop"></div>
+<div id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
+<div id="toast"></div>
+<script src="app.js"></script>
+</body>
+</html>
