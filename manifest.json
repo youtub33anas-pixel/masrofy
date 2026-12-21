@@ -1,19 +1,11 @@
 {
-  "id": "./",
-  "name": "مصاريفي الذكية",
-  "short_name": "مصاريفي",
-  "description": "متتبع المصاريف والاشتراكات الذكي",
+  "name": "عيادة المصاريف",
+  "short_name": "العيادة",
   "lang": "ar",
   "dir": "rtl",
-  "start_url": "./index.html",
-  "scope": "./",
+  "start_url": "./",
   "display": "standalone",
-  "orientation": "portrait",
-  "theme_color": "#4F46E5",
   "background_color": "#F8FAFC",
-  "categories": ["finance", "productivity"],
-    "icons": [
-    {"src": "icons/icon-180.png", "sizes": "180x180", "type": "image/png"},
-    {"src": "icons/icon-180.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
-  ]
+  "theme_color": "#4F46E5",
+  "icons": [{"src": "icon.png", "sizes": "512x512", "type": "image/png"}]
 }
