@@ -12,6 +12,7 @@
   "theme_color": "#4F46E5",
   "background_color": "#F8FAFC",
   "categories": ["finance", "productivity"],
+    "icons": [
     {"src": "icons/icon-180.png", "sizes": "180x180", "type": "image/png"},
     {"src": "icons/icon-180.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
   ]
