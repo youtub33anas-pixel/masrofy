@@ -30,7 +30,7 @@ function seed(theme = 'light') {
   const t = today(), d = n => iso(addDays(t, -n)), r = n => iso(addDays(t, n));
   const e = (title, amount, cat, n) => ({id:uid(), title, amount, cat, date:d(n)});
   return {
-            v:1, settings:{budget:15000, rate:50, theme, catBudgets:{food:3000, coffee:600, transport:1000, bills:2000, fun:1000, shop:2000, health:1000, other:1000}},
+    v:1, settings:{budget:15000, rate:50, theme, catBudgets:{food:3000, coffee:600, transport:1000, bills:2000, fun:1000, shop:2000, health:1000, other:1000}},
     expenses:[e('قهوة الصباح',35,'coffee',0), e('غداء',120,'food',0), e('أوبر للعمل',85,'transport',1), e('فاتورة الكهرباء',850,'bills',2),
       e('سوبر ماركت',640,'food',3), e('تذكرة سينما',180,'fun',4), e('قهوة مع صديق',60,'coffee',5), e('صيدلية',210,'health',6),
       e('ملابس',900,'shop',7), e('مواصلات',40,'transport',8), e('عشاء',260,'food',9), e('إنترنت',350,'bills',10)],
@@ -45,7 +45,7 @@ let S = load();
 function load() {
   let s; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   if (!s || s.v !== 1) s = seed();
-    if (!s.settings.catBudgets) s.settings.catBudgets = {food:3000, coffee:600, transport:1000, bills:2000, fun:1000, shop:2000, health:1000, other:1000};
+  if (!s.settings.catBudgets) s.settings.catBudgets = {food:3000, coffee:600, transport:1000, bills:2000, fun:1000, shop:2000, health:1000, other:1000};
   s.subs.forEach(x => { while (parse(x.renew) < today()) x.renew = addMonth(x.renew); });
   return s;
 }
@@ -124,8 +124,7 @@ function renderOverview() {
   if (!tot) { $('#v-ov').innerHTML = `<div class="card">${empty('لا مصاريف هذا الشهر', 'أضف أول مصروف لتظهر الرسوم البيانية')}</div>`; return; }
   const R = 70, C = 2 * Math.PI * R; let off = 0;
   const slices = ct.map(d => { const len = d.v / tot * C, s = `<circle class="slice" data-k="${d.k}" cx="100" cy="100" r="${R}" fill="none" stroke="${d.c}" stroke-width="26" stroke-dasharray="0 ${C}" stroke-dashoffset="${-off}" data-len="${len}" data-c="${C}"/>`; off += len; return s; }).join('');
-    $('#v-ov').innerHTML = `<div class="card"><div class="donut-wrap" id="dw"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--soft)" stroke-width="26"/>${slices}</svg><div class="dc" id="dc"></div></div><div class="brk">${ct.map(d => { const lim = (S.settings.catBudgets && S.settings.catBudgets[d.k]) || 0, p = lim ? Math.round(d.v / lim * 100) : 0, warn = lim && p >= 80, over = lim && p >= 100, bc = over ? '#EF4444' : warn ? '#F59E0B' : d.c; return `<div class="brow ${over ? 'over' : warn ? 'warn' : ''}" data-k="${d.k}"><span class="ic" style="background:${d.c}22;width:34px;height:34px;font-size:17px">${d.i}</span><span class="nm">${d.n}${lim ? ` <small style="color:${over ? '#EF4444' : warn ? '#D97706' : 'var(--mu)'}">${p}%${warn ? ' ⚠️' : ''}</small>` : ''}</span><span class="v num">${fmt(d.v)} ج.م<small>${lim ? 'من ' + fmt(lim) : Math.round(d.v / tot * 100) + '%'}</small></span><span class="bar"><i style="width:0;background:${bc}" data-w="${lim ? Math.min(100, p) : d.v / tot * 100}"></i></span></div>`; }).join('')}</div><div class="detail" id="detail" hidden></div></div>`;
-    
+  $('#v-ov').innerHTML = `<div class="card"><div class="donut-wrap" id="dw"><svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="${R}" fill="none" stroke="var(--soft)" stroke-width="26"/>${slices}</svg><div class="dc" id="dc"></div></div><div class="brk">${ct.map(d => { const lim = (S.settings.catBudgets && S.settings.catBudgets[d.k]) || 0, p = lim ? Math.round(d.v / lim * 100) : 0, warn = lim && p >= 80, over = lim && p >= 100, bc = over ? '#EF4444' : warn ? '#F59E0B' : d.c; return `<div class="brow ${over ? 'over' : warn ? 'warn' : ''}" data-k="${d.k}"><span class="ic" style="background:${d.c}22;width:34px;height:34px;font-size:17px">${d.i}</span><span class="nm">${d.n}${lim ? ` <small style="color:${over ? '#EF4444' : warn ? '#D97706' : 'var(--mu)'}">${p}%${warn ? ' ⚠️' : ''}</small>` : ''}</span><span class="v num">${fmt(d.v)} ج.م<small>${lim ? 'من ' + fmt(lim) : Math.round(d.v / tot * 100) + '%'}</small></span><span class="bar"><i style="width:0;background:${bc}" data-w="${lim ? Math.min(100, p) : d.v / tot * 100}"></i></span></div>`; }).join('')}</div><div class="detail" id="detail" hidden></div></div>`;
   requestAnimationFrame(() => requestAnimationFrame(() => {
     $$('.slice').forEach(c => { const l = +c.dataset.len; c.style.strokeDasharray = `${Math.max(l - 2, .5)} ${c.dataset.c - l + 2}`; });
     $$('.bar i').forEach(i => i.style.width = i.dataset.w + '%');
@@ -211,13 +210,14 @@ function settingsSheet() {
   openSheet(`<h3>الإعدادات</h3>
   <label>الميزانية الشهرية (ج.م)<input id="g-b" type="number" inputmode="decimal" min="0" class="num" value="${S.settings.budget}"></label>
   <label>سعر الدولار (جنيه لكل 1$)<input id="g-r" type="number" inputmode="decimal" min="0" step="any" class="num" value="${S.settings.rate}"></label>
-  <div class="row-btns"><button class="btn pri grow" id="g-s">حفظ</button></div>
+  <div class="row-btns"><button class="btn pri grow" id="g-s">حفظ</button><button class="btn ghost grow" id="g-c">إدارة التصنيفات</button></div>
   <div class="row-btns"><button class="btn danger grow" id="g-x">إعادة ضبط البيانات التجريبية</button></div>`, b => {
     $('#g-s', b).onclick = () => {
       const bu = parseFloat($('#g-b', b).value), r = parseFloat($('#g-r', b).value);
       if (!(bu > 0)) return shake($('#g-b', b)); if (!(r > 0)) return shake($('#g-r', b));
       S.settings.budget = bu; S.settings.rate = r; save(); closeSheet(); render(); toast('تم حفظ الإعدادات');
     };
+    $('#g-c', b).onclick = catList;
     $('#g-x', b).onclick = () => { if (!confirm('سيتم حذف كل بياناتك واستبدالها ببيانات تجريبية. متابعة؟')) return; S = seed(S.settings.theme); sel = null; save(); closeSheet(); render(); toast('تمت إعادة الضبط'); };
   });
 }
@@ -225,6 +225,104 @@ function delExpense(id) {
   const li = $(`.item[data-id="${id}"]`);
   const done = () => { S.expenses = S.expenses.filter(e => e.id !== id); save(); render(); toast('تم حذف المصروف'); };
   if (li) { li.classList.add('out'); setTimeout(done, 300); } else done();
+}
+
+/* ---------- التصنيفات الخاصة بي ---------- */
+const CK = 'msr_cats';
+try {
+  const x = JSON.parse(localStorage.getItem(CK));
+  if (x && x.food && x.other) {
+    Object.keys(CATS).forEach(k => delete CATS[k]);
+    Object.assign(CATS, x);
+  }
+} catch (e) {}
+
+const fixQuick = () => {
+  for (let i = QUICK.length - 1; i >= 0; i--) {
+    if (!CATS[QUICK[i].cat]) QUICK.splice(i, 1);
+  }
+};
+const saveCats = () => {
+  localStorage.setItem(CK, JSON.stringify(CATS));
+  save();
+  fixQuick();
+  renderQuick();
+  renderChips();
+  render();
+};
+const cleanCat = v => String(v || '').replace(/[<>&"']/g, '').trim();
+const ensureBudgets = () => {
+  S.settings = S.settings || {};
+  S.settings.catBudgets = S.settings.catBudgets || {};
+  return S.settings.catBudgets;
+};
+fixQuick();
+
+function catList() {
+  const budgets = ensureBudgets();
+  const m = {};
+  monthExp().forEach(e => { m[e.cat] = (m[e.cat] || 0) + e.amount; });
+
+  const rows = Object.entries(CATS).map(([k, c]) => {
+    const lim = Number(budgets[k]) || 0;
+    const spent = Number(m[k]) || 0;
+    const rem = lim - spent;
+    const warn = lim > 0 && spent / lim >= 0.8 ? ' ⚠️' : '';
+    return `<div class="row-btns"><button class="btn ghost grow" data-k="${k}">${esc(c.i)} ${esc(c.n)}${warn} — المتبقي ${fmt(rem)} من ${fmt(lim)}</button></div>`;
+  }).join('');
+
+  openSheet(
+    `<h3>تصنيفاتي</h3>${rows}<div class="row-btns"><button class="btn pri grow" data-new="1">＋ تصنيف جديد</button></div>`,
+    b => {
+      $$('[data-k]', b).forEach(x => { x.onclick = () => catForm(x.dataset.k); });
+      const addBtn = $('[data-new]', b);
+      if (addBtn) addBtn.onclick = () => catForm('');
+    }
+  );
+}
+
+function catForm(k) {
+  const budgets = ensureBudgets();
+  const c = CATS[k] || { n: '', i: '📌' };
+  const lim = Number(budgets[k]) || 0;
+
+  openSheet(`<h3>${k ? 'تعديل التصنيف' : 'تصنيف جديد'}</h3>
+  <label>الاسم<input id="c-n" value="${esc(cleanCat(c.n))}"></label>
+  <label>الأيقونة (إيموجي)<input id="c-i" value="${esc(cleanCat(c.i))}"></label>
+  <label>المبلغ المخصص (ج.م)<input id="c-b" type="number" inputmode="decimal" class="num" value="${lim}"></label>
+  <label>إضافة أموال (ج.م)<input id="c-a" type="number" inputmode="decimal" class="num" placeholder="0"></label>
+  <div class="row-btns"><button class="btn pri grow" id="c-s">حفظ</button>${k && k !== 'food' && k !== 'other' ? '<button class="btn danger" id="c-x">حذف</button>' : ''}</div>`, b => {
+    $('#c-s', b).onclick = () => {
+      const n = cleanCat($('#c-n', b).value);
+      if (!n) return shake($('#c-n', b));
+      const id = k || ('c' + uid());
+      const palette = ['#4F46E5', '#10B981', '#F59E0B', '#DB2777'];
+      CATS[id] = {
+        n,
+        i: cleanCat($('#c-i', b).value) || '📌',
+        c: c.c || palette[Object.keys(CATS).length % palette.length]
+      };
+      const baseLim = parseFloat($('#c-b', b).value) || 0;
+      const addAmt = parseFloat($('#c-a', b).value) || 0;
+      budgets[id] = Math.max(0, baseLim + addAmt);
+      saveCats();
+      catList();
+      toast('تم الحفظ');
+    };
+
+    const x = $('#c-x', b);
+    if (x) x.onclick = () => {
+      if (!confirm('حذف التصنيف؟ مصاريفه تتحول إلى "أخرى".')) return;
+      S.expenses.forEach(e => { if (e.cat === k) e.cat = 'other'; });
+      delete CATS[k];
+      delete budgets[k];
+      fCat = 'all';
+      sel = null;
+      saveCats();
+      catList();
+      toast('تم الحذف');
+    };
+  });
 }
 
 /* ---------- Events ---------- */
