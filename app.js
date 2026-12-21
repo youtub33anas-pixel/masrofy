@@ -30,7 +30,7 @@ function seed(theme = 'light') {
   const t = today(), d = n => iso(addDays(t, -n)), r = n => iso(addDays(t, n));
   const e = (title, amount, cat, n) => ({id:uid(), title, amount, cat, date:d(n)});
   return {
-    v:1, settings:{budget:15000, rate:50, theme},
+            v:1, settings:{budget:15000, rate:50, theme, catBudgets:{food:3000, coffee:600, transport:1000, bills:2000, fun:1000, shop:2000, health:1000, other:1000}},
     expenses:[e('قهوة الصباح',35,'coffee',0), e('غداء',120,'food',0), e('أوبر للعمل',85,'transport',1), e('فاتورة الكهرباء',850,'bills',2),
       e('سوبر ماركت',640,'food',3), e('تذكرة سينما',180,'fun',4), e('قهوة مع صديق',60,'coffee',5), e('صيدلية',210,'health',6),
       e('ملابس',900,'shop',7), e('مواصلات',40,'transport',8), e('عشاء',260,'food',9), e('إنترنت',350,'bills',10)],
