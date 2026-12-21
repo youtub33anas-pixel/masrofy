@@ -82,3 +82,7 @@ small{color:var(--mut);font-weight:400}
 .chip.on{background:var(--pri-grad);border-color:transparent;color:var(--pri-tx)}
 .hsum{display:flex;justify-content:space-between;font-size:13px;color:var(--mut);margin:4px 2px 10px}
 .sub-top{display:flex
+/* شاشات العيادة */
+#sheetBody textarea{width:100%;font:inherit;font-size:13px;color:var(--tx);background:var(--soft);border:1px solid var(--bd);border-radius:12px;padding:10px;direction:ltr}
+#sheetBody p{margin:10px 0;font-size:14px}
+#sheetBody .row-btns{margin-top:8px}
