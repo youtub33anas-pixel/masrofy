@@ -45,6 +45,7 @@ let S = load();
 function load() {
   let s; try { s = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
   if (!s || s.v !== 1) s = seed();
+    if (!s.settings.catBudgets) s.settings.catBudgets = {food:3000, coffee:600, transport:1000, bills:2000, fun:1000, shop:2000, health:1000, other:1000};
   s.subs.forEach(x => { while (parse(x.renew) < today()) x.renew = addMonth(x.renew); });
   return s;
 }
