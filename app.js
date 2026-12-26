@@ -211,7 +211,9 @@ function settingsSheet() {
   <label>الميزانية الشهرية (ج.م)<input id="g-b" type="number" inputmode="decimal" min="0" class="num" value="${S.settings.budget}"></label>
   <label>سعر الدولار (جنيه لكل 1$)<input id="g-r" type="number" inputmode="decimal" min="0" step="any" class="num" value="${S.settings.rate}"></label>
   <div class="row-btns"><button class="btn pri grow" id="g-s">حفظ</button><button class="btn ghost grow" id="g-c">إدارة التصنيفات</button></div>
-  <div class="row-btns"><button class="btn danger grow" id="g-x">إعادة ضبط البيانات التجريبية</button></div>`, b => {
+  <div class="row-btns"><button class="btn danger grow" id="g-x">إعادة ضبط البيانات التجريبية</button></div>
+  <div class="row-btns"><button class="btn ghost grow" id="g-export">تصدير نسخة احتياطية</button><button class="btn ghost grow" id="g-import">استعادة نسخة</button></div>
+  <input id="g-file" type="file" accept="application/json,.json" hidden>`, b => {
     $('#g-s', b).onclick = () => {
       const bu = parseFloat($('#g-b', b).value), r = parseFloat($('#g-r', b).value);
       if (!(bu > 0)) return shake($('#g-b', b)); if (!(r > 0)) return shake($('#g-r', b));
@@ -219,6 +221,29 @@ function settingsSheet() {
     };
     $('#g-c', b).onclick = catList;
     $('#g-x', b).onclick = () => { if (!confirm('سيتم حذف كل بياناتك واستبدالها ببيانات تجريبية. متابعة؟')) return; S = seed(S.settings.theme); sel = null; save(); closeSheet(); render(); toast('تمت إعادة الضبط'); };
+    $('#g-export', b).onclick = () => {
+      const backup = {app:'masrofy',version:1,exportedAt:new Date().toISOString(),data:S,categories:CATS};
+      const blob = new Blob([JSON.stringify(backup,null,2)], {type:'application/json'});
+      const url = URL.createObjectURL(blob), a = document.createElement('a');
+      a.href=url; a.download='masrofy-backup-'+iso(today())+'.json'; a.click();
+      setTimeout(()=>URL.revokeObjectURL(url),1000); toast('تم تجهيز النسخة الاحتياطية');
+    };
+    $('#g-import', b).onclick = () => $('#g-file', b).click();
+    $('#g-file', b).onchange = async ev => {
+      const file=ev.target.files && ev.target.files[0]; if(!file) return;
+      try {
+        const raw=JSON.parse(await file.text()), data=raw.data || raw;
+        if(data.v!==1 || !Array.isArray(data.expenses) || !Array.isArray(data.subs) || !data.settings) throw new Error('invalid');
+        if(!confirm('استعادة النسخة ستستبدل البيانات الحالية. هل صدّرت نسخة من بياناتك الحالية؟ متابعة؟')) return;
+        S=data;
+        if(raw.categories && raw.categories.food && raw.categories.other){
+          Object.keys(CATS).forEach(k=>delete CATS[k]); Object.assign(CATS,raw.categories);
+          localStorage.setItem(CK,JSON.stringify(CATS));
+        }
+        save(); closeSheet(); applyTheme(); renderQuick(); renderChips(); render(); toast('تمت استعادة النسخة بنجاح');
+      } catch(err) { toast('ملف النسخة غير صالح أو تالف'); }
+      finally { ev.target.value=''; }
+    };
   });
 }
 function delExpense(id) {
