@@ -34,3 +34,16 @@ test('income and expense update balances and category budget', async ({ page }) 
   await page.locator('#tabbar [data-tab="budgets"]').click();
   await expect(page.locator('#screen .heading')).toHaveText('الميزانيات');
 });
+
+test('income allocation calculates percentages and validates a 100 percent total', async ({ page }) => {
+  await page.locator('#tabbar [data-tab="more"]').click();
+  await page.locator('#screen [data-tab="allocation"]').click();
+  await expect(page.locator('#screen')).toContainText('توزيع الدخل');
+  await expect(page.locator('#screen')).toContainText('50%');
+  await page.locator('#screen [data-action="allocation"]').click();
+  await page.locator('#needs').fill('60');
+  await page.locator('#wants').fill('30');
+  await page.locator('#savings').fill('10');
+  await page.locator('#modalSave').click();
+  await expect(page.locator('#screen')).toContainText('60%');
+});
