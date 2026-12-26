@@ -4,19 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>عيادة المصاريف</title>
-<meta name="theme-color" content="#4F46E5">
+<meta name="theme-color" content="#2563EB">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="عيادة المصاريف">
 <link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icon.png">
+<link rel="icon" type="image/png" href="icon.svg">
 <link rel="apple-touch-icon" href="icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <header class="top"><div class="top-in">
-  <div class="brand"><img src="icon.png" alt="" width="36" height="36"><h1>عيادة المصاريف</h1></div>
+  <div class="brand"><img src="icon.svg" alt="" width="36" height="36"><h1>عيادة المصاريف</h1></div>
   <div class="tools">
     <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع"></button>
     <button class="icon-btn" id="setBtn" aria-label="الإعدادات">⚙️</button>
@@ -36,6 +36,7 @@
   <section id="views">
     <div class="view" id="v-ov"></div>
     <div class="view" id="v-subs"></div>
+    <div class="view" id="v-fin"></div>
     <div class="view" id="v-hist">
       <div class="search"><input id="q" type="search" placeholder="ابحث في المصاريف..."></div>
       <div class="chips scroll" id="hChips"></div>
@@ -49,7 +50,8 @@
   <i class="ind" id="ind"></i>
   <button data-i="0" class="on">🩺<span>الكشف</span></button>
   <button data-i="1">💊<span>العلاج الشهري</span></button>
-  <button data-i="2">📋<span>الملف الطبي</span></button>
+  <button data-i="2">📊<span>التحليل</span></button>
+  <button data-i="3">📋<span>السجل</span></button>
 </nav>
 
 <div id="backdrop"></div>
