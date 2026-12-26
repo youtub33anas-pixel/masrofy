@@ -61,3 +61,9 @@ test('monthly obligations can be added with a recurrence setting', async ({ page
   await page.locator('#modalSave').click();
   await expect(page.locator('#screen')).toContainText('إنترنت المنزل');
 });
+
+test('retired v1 local data is not retained by the new app', async ({ page }) => {
+  await page.evaluate(() => localStorage.setItem('msr_v1', 'legacy-data'));
+  await page.reload();
+  await expect.poll(() => page.evaluate(() => localStorage.getItem('msr_v1'))).toBeNull();
+});
