@@ -185,3 +185,53 @@ button:focus-visible,input:focus-visible,textarea:focus-visible{outline:0;box-sh
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+
+/* ===== Finance, income and savings goals ===== */
+.finance-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 2px 16px}
+.finance-head h2{font-size:25px;letter-spacing:-.5px;margin:3px 0 0}
+.finance-head>div>small,.panel-title small{color:var(--mut)}
+.finance-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.fin-stat{background:var(--card);border:1px solid var(--bd);border-radius:19px;padding:15px;box-shadow:var(--sh);min-width:0}
+.fin-stat>small{display:block;color:var(--mut);font-size:12px;margin-bottom:7px}
+.fin-stat>b{font-size:clamp(17px,5vw,23px);overflow-wrap:anywhere}
+.fin-stat>b small{font-size:11px;color:var(--mut)}
+.fin-stat.wide{grid-column:1/-1}
+.fin-stat>span{display:block;color:var(--mut);font-size:12px;margin-top:4px}
+.positive{color:#059669}.negative{color:#DC2626}
+.fin-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:13px 0}
+.fin-panel{background:var(--card);border:1px solid var(--bd);border-radius:22px;padding:16px;margin:12px 0;box-shadow:var(--sh)}
+.panel-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:14px}
+.panel-title>b{font-size:15px}.panel-title small{font-size:11px}
+.legend{display:flex;gap:16px;color:var(--mut);font-size:11px;margin-bottom:10px}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.income-dot{background:#10B981}.expense-dot{background:#F97316}
+.month-bars{height:150px;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;padding:8px 2px 0}
+.month-col{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:8px;min-width:0}
+.bar-pair{height:125px;width:100%;display:flex;align-items:flex-end;justify-content:center;gap:4px;border-bottom:1px solid var(--bd)}
+.bar-pair i{width:min(13px,35%);min-height:0;border-radius:6px 6px 2px 2px;display:block;transition:height .35s}
+.income-bar{background:#10B981}.expense-bar{background:#F97316}
+.month-col small{font-size:10px;color:var(--mut)}
+.goal-row{padding:13px 0;border-bottom:1px solid var(--bd)}
+.goal-row:last-child{border-bottom:0;padding-bottom:0}
+.goal-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.goal-top>div{display:flex;flex-direction:column;gap:3px}
+.goal-top small,.goal-foot small{color:var(--mut);font-size:11px}
+.goal-track{height:9px;background:var(--soft);border-radius:99px;overflow:hidden;margin:11px 0 8px}
+.goal-track i{height:100%;display:block;border-radius:99px;background:linear-gradient(90deg,#10B981,#34D399)}
+.goal-foot{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.text-action{border:0;background:transparent;color:var(--pri);font:inherit;font-size:12px;font-weight:800;padding:5px}
+.income-row{display:flex;align-items:center;gap:11px;padding:10px 0;border-bottom:1px solid var(--bd)}
+.income-row:last-child{border:0}
+.income-icon{width:35px;height:35px;border-radius:12px;display:grid;place-items:center;background:#10B9811C;color:#059669;font-size:20px;font-weight:800}
+.income-row>div{display:flex;flex:1;min-width:0;flex-direction:column;gap:2px}
+.income-row>div small{font-size:11px;color:var(--mut)}
+.income-row>strong{font-size:12px;white-space:nowrap;color:#059669}
+.finance-note{font-size:11px;color:var(--mut);line-height:1.7;padding:0 4px 10px}
+#v-fin .empty{padding:12px}
+#v-fin .btn{min-height:46px}
+.bnav{grid-template-columns:repeat(4,minmax(0,1fr))}
+.bnav button{font-size:17px;min-width:0}
+.bnav button span{font-size:10px;white-space:nowrap}
+@media(max-width:360px){.fin-stat{padding:12px}.fin-panel{padding:13px}.month-bars{gap:4px}.bnav{width:calc(100% - 16px)}.bnav button span{font-size:9px}}
