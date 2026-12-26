@@ -16,10 +16,18 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: Install dependencies\n        run: npm install\n      - name: Install Chromium\n        run: npx playwright install --with-deps chromium\n      - name: Run browser tests\n        run: |\n          python3 -m http.server 4173 > /tmp/masrofy-server.log 2>&1 &\n          npx playwright test\n        env:\n          CI: true\n      - name: Check JavaScript syntax
+      - name: Install dependencies
+        run: npm install
+      - name: Install Chromium
+        run: npx playwright install --with-deps chromium
+      - name: Check JavaScript syntax
         run: node --check app.js
       - name: Validate manifest JSON
         run: node -e "JSON.parse(require('fs').readFileSync('manifest.json','utf8'))"
+      - name: Run browser tests
+        run: npx playwright test
+        env:
+          CI: true
       - name: Check required PWA files and entry points
         run: |
           test -s index.html
