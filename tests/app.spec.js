@@ -33,6 +33,9 @@ test('income and expense update balances and category budget', async ({ page }) 
   await page.reload();
   await page.locator('#tabbar [data-tab="budgets"]').click();
   await expect(page.locator('#screen .heading')).toHaveText('الميزانيات');
+  await page.locator('#tabbar [data-tab="transactions"]').click();
+  await page.locator('#txSearch').fill('مشتريات تجريبية');
+  await expect(page.locator('#txResults')).toContainText('مشتريات تجريبية');
 });
 
 test('income allocation calculates percentages and validates a 100 percent total', async ({ page }) => {
