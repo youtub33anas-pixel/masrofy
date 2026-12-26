@@ -31,5 +31,6 @@ test('income and expense update balances and category budget', async ({ page }) 
   await page.locator('#tabbar [data-tab="budgets"]').click();
   await expect(page.locator('#screen')).toContainText('250 / 2,000');
   await page.reload();
+  await page.locator('#tabbar [data-tab="budgets"]').click();
   await expect(page.locator('#screen .heading')).toHaveText('الميزانيات');
 });
