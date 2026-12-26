@@ -1,5 +1,5 @@
 (()=>{'use strict';
-const $=s=>document.querySelector(s), money=n=>Math.round(Number(n)||0).toLocaleString('en-US'), today=()=>new Date().toISOString().slice(0,10), uid=()=>Math.random().toString(36).slice(2,10), KEY='clinic_finance_v1';
+const $=s=>document.querySelector(s), money=n=>Math.round(Number(n)||0).toLocaleString('en-US'), today=()=>{let d=new Date(),m=String(d.getMonth()+1).padStart(2,'0'),day=String(d.getDate()).padStart(2,'0');return d.getFullYear()+'-'+m+'-'+day}, uid=()=>Math.random().toString(36).slice(2,10), KEY='clinic_finance_v1';
 const cats={food:['🍽️','الأكل'],transport:['🚕','المواصلات'],shopping:['🛍️','التسوق'],bills:['💡','الفواتير'],health:['💊','الصحة'],fun:['🎬','الترفيه'],other:['📦','أخرى']};
 const fresh=()=>({v:2,theme:'dark',transactions:[],budgets:{food:2000,transport:1000,shopping:1200,bills:1500,health:500,fun:700,other:500},debts:[],obligations:[],accounts:[{id:'cash',name:'نقدي',balance:0}],goals:[],onboarded:false});
 let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch{S=fresh()}if(S.v!==2)S=fresh();const save=()=>localStorage.setItem(KEY,JSON.stringify(S));let tab='home',intro=0;
