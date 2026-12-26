@@ -161,7 +161,7 @@ function renderHistory() {
 function renderChips() {
   $('#hChips').innerHTML = `<button class="chip ${fCat === 'all' ? 'on' : ''}" data-k="all">الكل</button>` + Object.entries(CATS).map(([k, c]) => `<button class="chip ${fCat === k ? 'on' : ''}" data-k="${k}">${c.i} ${c.n}</button>`).join('');
 }
-function render() { renderAlerts(); renderHero(); renderSummary(); renderOverview(); renderSubs(); renderHistory(); }
+function render() { renderAlerts(); renderHero(); renderSummary(); renderOverview(); renderSubs(); renderHistory(); renderFinance(); }
 
 /* ---------- Sheets ---------- */
 function expenseSheet(e) {
@@ -222,7 +222,7 @@ function settingsSheet() {
     $('#g-c', b).onclick = catList;
     $('#g-x', b).onclick = () => { if (!confirm('سيتم حذف كل بياناتك واستبدالها ببيانات تجريبية. متابعة؟')) return; S = seed(S.settings.theme); sel = null; save(); closeSheet(); render(); toast('تمت إعادة الضبط'); };
     $('#g-export', b).onclick = () => {
-      const backup = {app:'masrofy',version:1,exportedAt:new Date().toISOString(),data:S,categories:CATS};
+      const backup = {app:'masrofy',version:1,exportedAt:new Date().toISOString(),data:S,extra:X,categories:CATS};
       const blob = new Blob([JSON.stringify(backup,null,2)], {type:'application/json'});
       const url = URL.createObjectURL(blob), a = document.createElement('a');
       a.href=url; a.download='masrofy-backup-'+iso(today())+'.json'; a.click();
@@ -235,7 +235,7 @@ function settingsSheet() {
         const raw=JSON.parse(await file.text()), data=raw.data || raw;
         if(data.v!==1 || !Array.isArray(data.expenses) || !Array.isArray(data.subs) || !data.settings) throw new Error('invalid');
         if(!confirm('استعادة النسخة ستستبدل البيانات الحالية. هل صدّرت نسخة من بياناتك الحالية؟ متابعة؟')) return;
-        S=data;
+        S=data; X=(raw.extra && Array.isArray(raw.extra.incomes) && Array.isArray(raw.extra.goals)) ? raw.extra : {incomes:[],goals:[]}; saveExtra();
         if(raw.categories && raw.categories.food && raw.categories.other){
           Object.keys(CATS).forEach(k=>delete CATS[k]); Object.assign(CATS,raw.categories);
           localStorage.setItem(CK,JSON.stringify(CATS));
@@ -350,6 +350,49 @@ function catForm(k) {
   });
 }
 
+
+/* ---------- Income, savings goals and reports; separate key preserves msr_v1 ---------- */
+const EXTRA_KEY='msr_extra_v1';
+function loadExtra(){try{const x=JSON.parse(localStorage.getItem(EXTRA_KEY));if(x&&Array.isArray(x.incomes)&&Array.isArray(x.goals))return x;}catch(e){}return {incomes:[],goals:[]};}
+let X=loadExtra();
+const saveExtra=()=>{try{localStorage.setItem(EXTRA_KEY,JSON.stringify(X));}catch(e){toast('تعذر حفظ البيانات على الجهاز');}};
+const monthKey=d=>d.slice(0,7);
+const monthIncome=()=>X.incomes.filter(x=>monthKey(x.date)===iso(today()).slice(0,7)).reduce((a,x)=>a+x.amount,0);
+function renderFinance(){
+ const inc=monthIncome(),exp=monthExp().reduce((a,x)=>a+x.amount,0),net=inc-exp;
+ const months=Array.from({length:6},(_,i)=>{const d=new Date(today().getFullYear(),today().getMonth()-5+i,1);return {key:iso(d).slice(0,7),label:d.toLocaleDateString('ar-EG',{month:'short'}),income:0,expense:0};});
+ months.forEach(x=>{x.income=X.incomes.filter(v=>monthKey(v.date)===x.key).reduce((a,v)=>a+v.amount,0);x.expense=S.expenses.filter(v=>monthKey(v.date)===x.key).reduce((a,v)=>a+v.amount,0);});
+ const max=Math.max(1,...months.flatMap(x=>[x.income,x.expense]));
+ const recent=[...X.incomes].sort((a,b)=>b.date.localeCompare(a.date)).slice(0,5);
+ const goals=X.goals.map(g=>{const p=g.target>0?Math.min(100,g.saved/g.target*100):0;return '<div class="goal-row" data-goal="'+esc(g.id)+'"><div class="goal-top"><div><b>🎯 '+esc(g.name)+'</b><small>'+fmt(g.saved)+' من '+fmt(g.target)+' ج.م</small></div><b>'+Math.round(p)+'%</b></div><div class="goal-track"><i style="width:'+p+'%"></i></div><div class="goal-foot"><small>'+(g.date?'الموعد: '+dLabel(g.date):'بدون موعد محدد')+'</small><button class="text-action" data-contribute="'+esc(g.id)+'">＋ أضف ادخار</button></div></div>';}).join('');
+ const bars=months.map(x=>'<div class="month-col"><div class="bar-pair"><i class="income-bar" style="height:'+Math.max(x.income?4:0,x.income/max*100)+'%"></i><i class="expense-bar" style="height:'+Math.max(x.expense?4:0,x.expense/max*100)+'%"></i></div><small>'+x.label+'</small></div>').join('');
+ const incomes=recent.map(x=>'<div class="income-row"><span class="income-icon">＋</span><div><b>'+esc(x.title)+'</b><small>'+dLabel(x.date)+'</small></div><strong>+'+fmt(x.amount)+' ج.م</strong></div>').join('');
+ $('#v-fin').innerHTML='<div class="finance-head"><div><small>ملخص الشهر الحالي</small><h2>تحليلك المالي</h2></div><span class="pill">'+new Date().toLocaleDateString('ar-EG',{month:'long',year:'numeric'})+'</span></div>'+
+ '<div class="finance-grid"><div class="fin-stat"><small>الدخل المسجل</small><b>'+fmt(inc)+' <small>ج.م</small></b></div><div class="fin-stat"><small>المصروفات</small><b>'+fmt(exp)+' <small>ج.م</small></b></div><div class="fin-stat wide"><small>الصافي المسجل</small><b class="'+(net<0?'negative':'positive')+'">'+(net<0?'−':'')+fmt(Math.abs(net))+' <small>ج.م</small></b><span>'+(inc?(net>=0?'متبقي من دخلك':'مصروفاتك أعلى من دخلك'):'أضف دخلك لاحتساب الصافي')+'</span></div></div>'+
+ '<div class="fin-actions"><button class="btn pri" id="addIncome">＋ إضافة دخل</button><button class="btn ghost" id="addGoal">＋ هدف ادخار</button></div>'+
+ '<section class="fin-panel"><div class="panel-title"><b>مقارنة آخر 6 أشهر</b><small>الدخل مقابل المصروفات</small></div><div class="legend"><span><i class="income-dot"></i>الدخل</span><span><i class="expense-dot"></i>المصروفات</span></div><div class="month-bars">'+bars+'</div></section>'+
+ '<section class="fin-panel"><div class="panel-title"><b>أهداف الادخار</b><small>'+X.goals.length+' أهداف</small></div>'+(goals||empty('لا توجد أهداف بعد','أنشئ هدفاً مثل شراء جهاز أو صندوق طوارئ'))+'</section>'+
+ '<section class="fin-panel"><div class="panel-title"><b>آخر الدخل المضاف</b><small>'+X.incomes.length+' عملية إجمالاً</small></div>'+(incomes||empty('لا يوجد دخل مسجل','أضف راتبك أو أي دخل آخر'))+'</section>'+
+ '<p class="finance-note">الأرقام تعتمد على الدخل الذي تسجله يدوياً والمصروفات المحفوظة في التطبيق. لا تتم مزامنة الحسابات البنكية.</p>';
+}
+function incomeSheet(){
+ openSheet('<h3>إضافة دخل</h3><label>مصدر الدخل<input id="i-title" placeholder="مثال: مصروف شهري أو عمل"></label><label>المبلغ (ج.م)<input id="i-amount" type="number" inputmode="decimal" min="0" step="any" class="big2" placeholder="0"></label><label>التاريخ<input id="i-date" type="date" value="'+iso(today())+'"></label><button class="btn pri grow" id="i-save">حفظ الدخل</button>',b=>{
+  $('#i-save',b).onclick=()=>{const title=$('#i-title',b).value.trim(),amount=Number($('#i-amount',b).value),date=$('#i-date',b).value||iso(today());if(!title)return shake($('#i-title',b));if(!(amount>0)||!Number.isFinite(amount))return shake($('#i-amount',b));X.incomes.push({id:uid(),title,amount,date});saveExtra();closeSheet();renderFinance();toast('تم تسجيل الدخل');};
+ });
+}
+function goalSheet(){
+ openSheet('<h3>هدف ادخار جديد</h3><label>اسم الهدف<input id="goal-name" placeholder="مثال: صندوق الطوارئ"></label><label>المبلغ المستهدف (ج.م)<input id="goal-target" type="number" min="1" step="any" inputmode="decimal" class="big2" placeholder="10000"></label><label>الموعد المستهدف (اختياري)<input id="goal-date" type="date" min="'+iso(today())+'"></label><button class="btn pri grow" id="goal-save">إنشاء الهدف</button>',b=>{
+  $('#goal-save',b).onclick=()=>{const name=$('#goal-name',b).value.trim(),target=Number($('#goal-target',b).value),date=$('#goal-date',b).value;if(!name)return shake($('#goal-name',b));if(!(target>0)||!Number.isFinite(target))return shake($('#goal-target',b));X.goals.push({id:uid(),name,target,saved:0,date});saveExtra();closeSheet();renderFinance();toast('تم إنشاء هدف الادخار');};
+ });
+}
+function contributeSheet(id){
+ const g=X.goals.find(x=>x.id===id);if(!g)return;
+ openSheet('<h3>إضافة ادخار: '+esc(g.name)+'</h3><p class="hint">المتبقي لتحقيق الهدف: '+fmt(Math.max(0,g.target-g.saved))+' ج.م</p><label>المبلغ المضاف (ج.م)<input id="contrib-amount" type="number" min="0" step="any" inputmode="decimal" class="big2" placeholder="0"></label><div class="row-btns"><button class="btn pri grow" id="contrib-save">تسجيل الادخار</button><button class="btn danger" id="goal-delete">حذف الهدف</button></div>',b=>{
+  $('#contrib-save',b).onclick=()=>{const n=Number($('#contrib-amount',b).value);if(!(n>0)||!Number.isFinite(n))return shake($('#contrib-amount',b));g.saved+=n;saveExtra();closeSheet();renderFinance();toast('تم تحديث هدفك');};
+  $('#goal-delete',b).onclick=()=>{if(!confirm('هل تريد حذف هدف الادخار؟'))return;X.goals=X.goals.filter(x=>x.id!==id);saveExtra();closeSheet();renderFinance();toast('تم حذف الهدف');};
+ });
+}
+
 /* ---------- Events ---------- */
 $('#alerts').onclick = ev => {
   const btn = ev.target.closest('[data-a]'); if (!btn) return;
@@ -391,8 +434,10 @@ function setView(i) {
   $$('#nav button').forEach((b, k) => b.classList.toggle('on', k === i));
   $('#ind').style.transform = `translateX(${-i * 100}%)`;
   if (i === 0) renderOverview();
+  if (i === 2) renderFinance();
 }
 $('#nav').onclick = ev => { const b = ev.target.closest('button'); if (b) setView(+b.dataset.i); };
+$('#v-fin').onclick = ev => { if(ev.target.closest('#addIncome')) return incomeSheet(); if(ev.target.closest('#addGoal')) return goalSheet(); const add=ev.target.closest('[data-contribute]'); if(add) contributeSheet(add.dataset.contribute); };
 
 /* ---------- Init ---------- */
 applyTheme(); renderQuick(); renderChips(); render(); setView(0); save();
