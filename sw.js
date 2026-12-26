@@ -1,4 +1,4 @@
-const CACHE = 'msr-v8';
+const CACHE = 'msr-v9';
 const ASSETS = ['./', 'index.html', 'styles.css', 'app.js', 'manifest.json', 'icon.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE)
