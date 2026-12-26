@@ -92,7 +92,7 @@ const sun = '<svg viewBox="0 0 24 24" width="21" height="21" fill="none" stroke=
 function applyTheme() {
   document.documentElement.dataset.theme = S.settings.theme;
   $('#themeBtn').innerHTML = S.settings.theme === 'dark' ? sun : moon;
-  $('meta[name=theme-color]').content = S.settings.theme === 'dark' ? '#0F172A' : '#4F46E5';
+  $('meta[name=theme-color]').content = S.settings.theme === 'dark' ? '#0B1730' : '#2563EB';
 }
 
 /* ---------- Renderers ---------- */
@@ -324,7 +324,7 @@ function catForm(k) {
       const n = cleanCat($('#c-n', b).value);
       if (!n) return shake($('#c-n', b));
       const id = k || ('c' + uid());
-      const palette = ['#4F46E5', '#10B981', '#F59E0B', '#DB2777'];
+      const palette = ['#2563EB', '#10B981', '#F59E0B', '#DB2777'];
       CATS[id] = {
         n,
         i: cleanCat($('#c-i', b).value) || '📌',
