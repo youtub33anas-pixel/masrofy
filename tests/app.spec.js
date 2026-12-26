@@ -50,3 +50,14 @@ test('income allocation calculates percentages and validates a 100 percent total
   await page.locator('#modalSave').click();
   await expect(page.locator('#screen')).toContainText('60%');
 });
+
+test('monthly obligations can be added with a recurrence setting', async ({ page }) => {
+  await page.locator('#tabbar [data-tab="more"]').click();
+  await page.locator('#screen [data-tab="obligations"]').click();
+  await page.locator('#screen [data-action="obligation"]').click();
+  await page.locator('#name').fill('إنترنت المنزل');
+  await page.locator('#amount').fill('600');
+  await page.locator('#repeat').selectOption('monthly');
+  await page.locator('#modalSave').click();
+  await expect(page.locator('#screen')).toContainText('إنترنت المنزل');
+});
