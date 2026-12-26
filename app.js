@@ -62,9 +62,10 @@ function calc() {
   const ms = monthExp(), spent = ms.reduce((a, e) => a + e.amount, 0);
   const tod = ms.filter(e => e.date === iso(t)).reduce((a, e) => a + e.amount, 0);
   const subsT = S.subs.reduce((a, s) => a + egp(s), 0);
-  const remaining = S.settings.budget - subsT - spent;
-  const base = (S.settings.budget - subsT - (spent - tod)) / left;
-  return {left, spent, today:tod, subsT, remaining, base, safe:base - tod};
+  const budgetEnabled = Number(S.settings.budget) > 0;
+  const remaining = budgetEnabled ? S.settings.budget - subsT - spent : null;
+  const base = budgetEnabled ? (S.settings.budget - subsT - (spent - tod)) / left : 0;
+  return {left, spent, today:tod, subsT, remaining, base, safe:budgetEnabled ? base - tod : 0, budgetEnabled};
 }
 function catTotals() {
   const m = {}; monthExp().forEach(e => m[e.cat] = (m[e.cat] || 0) + e.amount);
@@ -101,12 +102,14 @@ function renderAlerts() {
     return `<div class="alert" data-id="${s.id}"><div class="al-t"><span class="bell">🔔</span><div><b>${esc(s.name)} يتجدد ${d <= 0 ? 'اليوم' : d === 1 ? 'غدًا' : 'بعد يومين'}</b><small>${fmt(egp(s))} ج.م${s.cur === 'USD' ? ` (${s.price}$)` : ''}</small></div></div><div class="al-a"><button class="btn sm pri" data-a="renew">تأكيد التجديد</button><button class="btn sm ghost" data-a="stop">إيقاف/إلغاء</button></div></div>`; }).join('');
 }
 function renderHero() {
-  const c = calc(), over = c.safe < 0, pct = c.base > 0 ? c.today / c.base : 1;
-  count($('#heroNum'), Math.abs(c.safe));
-  $('#heroLbl').textContent = over ? 'تجاوزت ميزانية اليوم بمقدار' : 'الآمن للصرف اليوم';
+  const c = calc(), over = c.budgetEnabled && c.safe < 0, pct = c.budgetEnabled && c.base > 0 ? c.today / c.base : 0;
+  count($('#heroNum'), c.budgetEnabled ? Math.abs(c.safe) : c.today);
+  $('#heroLbl').textContent = !c.budgetEnabled ? 'مصروفاتك المسجلة اليوم' : over ? 'تجاوزت ميزانية اليوم بمقدار' : 'الآمن للصرف اليوم';
   $('#heroBar').style.width = Math.min(100, pct * 100) + '%';
-  $('#hero').className = 'card hero ' + (over ? 'bad' : pct > .8 ? 'warn' : 'ok');
-  $('#heroMeta').innerHTML = `<span>المتبقي بالشهر <b>${c.remaining < 0 ? '−' : ''}${fmt(Math.abs(c.remaining))}</b> ج.م</span><span><b>${c.left}</b> يوم متبقٍ</span>`;
+  $('#hero').className = 'card hero ' + (!c.budgetEnabled ? 'ok' : over ? 'bad' : pct > .8 ? 'warn' : 'ok');
+  $('#heroMeta').innerHTML = !c.budgetEnabled
+    ? `<span>مصروفات الشهر <b>${fmt(c.spent)}</b> ج.م</span><span>الميزانية غير مفعّلة</span>`
+    : `<span>المتبقي بالشهر <b>${c.remaining < 0 ? '−' : ''}${fmt(Math.abs(c.remaining))}</b> ج.م</span><span><b>${c.left}</b> يوم متبقٍ</span>`;
 }
 function renderQuick() {
   $('#quick').innerHTML = QUICK.map((q, i) => `<button class="qbtn" data-i="${i}"><span>${CATS[q.cat].i}</span>${CATS[q.cat].n}<small>${q.a} ج.م</small></button>`).join('') +
@@ -208,7 +211,7 @@ function subSheet(s) {
 }
 function settingsSheet() {
   openSheet(`<h3>الإعدادات</h3>
-  <label>الميزانية الشهرية (ج.م)<input id="g-b" type="number" inputmode="decimal" min="0" class="num" value="${S.settings.budget}"></label>
+  <label>الميزانية الشهرية (ج.م)<input id="g-b" type="number" inputmode="decimal" min="0" class="num" value="${S.settings.budget}"><small class="hint">اكتب 0 لإلغاء تحديد ميزانية شهرية.</small></label>
   <label>سعر الدولار (جنيه لكل 1$)<input id="g-r" type="number" inputmode="decimal" min="0" step="any" class="num" value="${S.settings.rate}"></label>
   <div class="row-btns"><button class="btn pri grow" id="g-s">حفظ</button><button class="btn ghost grow" id="g-c">إدارة التصنيفات</button></div>
   <div class="row-btns"><button class="btn danger grow" id="g-x">إعادة ضبط البيانات التجريبية</button></div>
@@ -216,7 +219,7 @@ function settingsSheet() {
   <input id="g-file" type="file" accept="application/json,.json" hidden>`, b => {
     $('#g-s', b).onclick = () => {
       const bu = parseFloat($('#g-b', b).value), r = parseFloat($('#g-r', b).value);
-      if (!(bu > 0)) return shake($('#g-b', b)); if (!(r > 0)) return shake($('#g-r', b));
+      if (!Number.isFinite(bu) || bu < 0) return shake($('#g-b', b)); if (!(r > 0)) return shake($('#g-r', b));
       S.settings.budget = bu; S.settings.rate = r; save(); closeSheet(); render(); toast('تم حفظ الإعدادات');
     };
     $('#g-c', b).onclick = catList;
