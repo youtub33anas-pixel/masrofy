@@ -1,62 +1,18 @@
 <!doctype html>
 <html lang="ar" dir="rtl">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>عيادة المصاريف</title>
-<meta name="theme-color" content="#2563EB">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="عيادة المصاريف">
-<link rel="manifest" href="manifest.json">
-<link rel="icon" type="image/png" href="icon.svg">
-<link rel="apple-touch-icon" href="icon.png">
-<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="styles.css">
-</head>
-<body>
-<header class="top"><div class="top-in">
-  <div class="brand"><img src="icon.svg" alt="" width="36" height="36"><h1>عيادة المصاريف</h1></div>
-  <div class="tools">
-    <button class="icon-btn" id="themeBtn" aria-label="تبديل الوضع"></button>
-    <button class="icon-btn" id="setBtn" aria-label="الإعدادات">⚙️</button>
-  </div>
-</div></header>
-
-<main id="app">
-  <div id="alerts"></div>
-  <section class="card hero ok" id="hero">
-    <div class="lbl" id="heroLbl">الآمن للصرف اليوم</div>
-    <div class="big"><span id="heroNum" class="num">0</span><small>ج.م</small></div>
-    <div class="track"><i id="heroBar"></i></div>
-    <div class="meta" id="heroMeta"></div>
-  </section>
-  <section class="quick" id="quick"></section>
-  <section class="summary" id="summary"></section>
-  <section id="views">
-    <div class="view" id="v-ov"></div>
-    <div class="view" id="v-subs"></div>
-    <div class="view" id="v-fin"></div>
-    <div class="view" id="v-hist">
-      <div class="search"><input id="q" type="search" placeholder="ابحث في المصاريف..."></div>
-      <div class="chips scroll" id="hChips"></div>
-      <div class="hsum" id="hSum"></div>
-      <ul class="list" id="list"></ul>
-    </div>
-  </section>
-</main>
-
-<nav class="bnav" id="nav">
-  <i class="ind" id="ind"></i>
-  <button data-i="0" class="on">🩺<span>الكشف</span></button>
-  <button data-i="1">💊<span>العلاج الشهري</span></button>
-  <button data-i="2">📊<span>التحليل</span></button>
-  <button data-i="3">📋<span>السجل</span></button>
-</nav>
-
-<div id="backdrop"></div>
-<div id="sheet" role="dialog" aria-modal="true"><div class="grab"></div><div id="sheetBody"></div></div>
-<div id="toast"></div>
-<script src="app.js"></script>
-</body>
-</html>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07152f"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="عيادة المصاريف">
+<title>عيادة المصاريف</title><link rel="manifest" href="manifest.json"><link rel="icon" href="icon.svg"><link rel="apple-touch-icon" href="icon.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"><link rel="stylesheet" href="styles.css">
+</head><body>
+<div id="splash" class="splash"><div class="splash-orbit"></div><div class="splash-logo">✦</div><div class="splash-name">عيادة <b>المصاريف</b></div><p>إدارة أموالك بذكاء</p><div class="splash-loader"><i></i></div></div>
+<div id="onboarding" class="onboarding hidden"><div class="onboard-skip"><button id="skipIntro">تخطي</button></div><div class="onboard-art" id="onboardArt">◈</div><div class="onboard-dots"><i class="active"></i><i></i><i></i></div><h1 id="onboardTitle">فلوسك في مكان واحد</h1><p id="onboardText">تابع دخلك ومصروفاتك وميزانيتك بسهولة.</p><button class="primary wide" id="nextIntro">التالي <span>←</span></button></div>
+<div id="appShell" class="shell hidden">
+<header class="topbar"><div class="brand"><div class="brand-mark">✦</div><div><b>عيادة المصاريف</b><small>مساحتك المالية الذكية</small></div></div><div class="top-actions"><button class="round" id="themeToggle" aria-label="تبديل المظهر">☼</button><button class="round" id="settingsBtn" aria-label="الإعدادات">⚙</button></div></header>
+<main id="screen" class="screen"></main>
+<nav class="tabbar" id="tabbar"><button data-tab="home" class="active"><span>⌂</span><small>الرئيسية</small></button><button data-tab="transactions"><span>⇄</span><small>المعاملات</small></button><button data-tab="budgets"><span>◉</span><small>الميزانيات</small></button><button data-tab="more"><span>▦</span><small>المزيد</small></button></nav>
+</div>
+<div id="modalRoot"></div><div id="toast" class="toast"></div>
+<script src="app.js"></script><script>if('serviceWorker' in navigator) addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));</script>
+</body></html>

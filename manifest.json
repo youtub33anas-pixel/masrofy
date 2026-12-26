@@ -1,11 +1,1 @@
-{
-  "name": "عيادة المصاريف",
-  "short_name": "العيادة",
-  "lang": "ar",
-  "dir": "rtl",
-  "start_url": "./",
-  "display": "standalone",
-  "background_color": "#F8FAFC",
-  "theme_color": "#2563EB",
-  "icons": [{"src": "icon.svg", "sizes": "any", "type": "image/svg+xml"}, {"src": "icon.png", "sizes": "512x512", "type": "image/png"}]
-}
+{"name":"عيادة المصاريف","short_name":"العيادة","lang":"ar","dir":"rtl","start_url":"./","scope":"./","display":"standalone","background_color":"#07152f","theme_color":"#07152f","description":"إدارة أموالك وميزانياتك بذكاء","icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]}
