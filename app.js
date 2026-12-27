@@ -3,14 +3,19 @@ const $=s=>document.querySelector(s), money=n=>Math.round(Number(n)||0).toLocale
 try{localStorage.removeItem('msr_v1')}catch{}
 const cats={food:['🍽️','الأكل'],transport:['🚕','المواصلات'],shopping:['🛍️','التسوق'],bills:['💡','الفواتير'],health:['💊','الصحة'],fun:['🎬','الترفيه'],other:['📦','أخرى']};
 const fresh=()=>({v:2,theme:'dark',transactions:[],budgets:{food:2000,transport:1000,shopping:1200,bills:1500,health:500,fun:700,other:500},debts:[],obligations:[],accounts:[{id:'cash',name:'نقدي',balance:0}],goals:[],allocations:{needs:50,wants:30,savings:20},onboarded:false});
-let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch{S=fresh()}if(S.v!==2)S=fresh();if(!S.allocations)S.allocations={needs:50,wants:30,savings:20};S.obligations.forEach(o=>{if(o.paid&&(o.repeat==='monthly'||!o.repeat)&&o.paidMonth!==today().slice(0,7)){o.paid=false;delete o.paymentTxId;delete o.paidMonth}});const save=()=>localStorage.setItem(KEY,JSON.stringify(S));let tab='home',intro=0;
+let S;try{S=JSON.parse(localStorage.getItem(KEY))||fresh()}catch{S=fresh()}if(S.v!==2)S=fresh();if(!S.allocations)S.allocations={needs:50,wants:30,savings:20};S.obligations.forEach(o=>{if(o.paid&&(o.repeat==='monthly'||!o.repeat)&&o.paidMonth!==today().slice(0,7)){o.paid=false;delete o.paymentTxId;delete o.paidMonth}});const save=()=>localStorage.setItem(KEY,JSON.stringify(S));let tab='home',intro=0,navStack=[];
 const toast=m=>{let t=$('#toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2300)};
 const sum=(kind)=>S.transactions.filter(x=>x.kind===kind&&x.date.slice(0,7)===today().slice(0,7)).reduce((a,x)=>a+x.amount,0);
 const balance=()=>S.accounts.reduce((a,x)=>a+Number(x.balance),0);
 function showIntro(){if(S.onboarded){$('#appShell').classList.remove('hidden');render();return}$('#onboarding').classList.remove('hidden');paintIntro()}
 function paintIntro(){let a=[['◈','فلوسك في مكان واحد','تابع دخلك ومصروفاتك وميزانيتك بسهولة.'],['◉','خطط بدون مفاجآت','حدد ميزانية لكل فئة وتابع المتبقي لحظة بلحظة.'],['✧','أمان ووضوح','تابع ديونك والتزاماتك وأهدافك في لوحة واحدة.']][intro];$('#onboardArt').textContent=a[0];$('#onboardTitle').textContent=a[1];$('#onboardText').textContent=a[2];$('.onboard-dots').innerHTML=[0,1,2].map(i=>'<i class="'+(i===intro?'active':'')+'"></i>').join('');$('#nextIntro').innerHTML=intro===2?'ابدأ الآن ✦':'التالي ←'}
 function finishIntro(){S.onboarded=true;save();$('#onboarding').classList.add('hidden');$('#appShell').classList.remove('hidden');render()}
-function nav(t){tab=t;$('#tabbar').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));render()}
+function paintTab(t){tab=t;$('#tabbar').querySelectorAll('button').forEach(b=>b.classList.toggle('active',b.dataset.tab===t));$('#backBtn').classList.toggle('hidden',['home','transactions','budgets','more'].includes(t));render()}
+function nav(t){if(!t||t===tab)return;navStack.push(tab);try{history.pushState({masrofyTab:t},'', '#'+t)}catch{}paintTab(t)}
+function goBack(){if(navStack.length){history.back()}else nav('more')}
+history.replaceState({masrofyTab:'home'},'','#home');
+window.addEventListener('popstate',e=>{if(navStack.length)navStack.pop();paintTab(e.state?.masrofyTab||navStack[navStack.length-1]||'home')});
+$('#backBtn').onclick=goBack;
 function modal(title,body,submit){$('#modalRoot').innerHTML='<div class="modal-back" id="modalBack"><section class="modal"><h2>'+title+'</h2>'+body+'<div class="modal-actions"><button class="primary" id="modalSave">حفظ</button><button class="secondary" id="modalCancel">إلغاء</button></div></section></div>';$('#modalCancel').onclick=closeModal;$('#modalBack').onclick=e=>{if(e.target.id==='modalBack')closeModal()};$('#modalSave').onclick=()=>{if(submit())closeModal()}}
 function closeModal(){$('#modalRoot').innerHTML=''}
 const field=(label,id,type='text',placeholder='',value='')=>'<div class="field"><label>'+label+'</label><input id="'+id+'" type="'+type+'" placeholder="'+placeholder+'" value="'+value+'" required></div>';
