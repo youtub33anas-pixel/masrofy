@@ -67,3 +67,34 @@ test('retired v1 local data is not retained by the new app', async ({ page }) =>
   await page.reload();
   await expect.poll(() => page.evaluate(() => localStorage.getItem('msr_v1'))).toBeNull();
 });
+
+
+test('Egypt financial expert creates a student budget and answers in chat', async ({ page }) => {
+  await page.locator('#tabbar [data-tab="more"]').click();
+  await page.locator('#screen [data-tab="assistant"]').click();
+  await expect(page.locator('#screen .heading')).toHaveText('خبير مصر المالي');
+  await page.locator('#expertAmount').fill('8000');
+  await page.locator('#expertStatus').selectOption('student');
+  await page.locator('#expertHousing').selectOption('family');
+  await page.locator('#expertPlan').click();
+  await expect(page.locator('#expertPlanResult')).toContainText('تقسيم مبدئي');
+  await page.locator('#expertInput').fill('قسّم ميزانيتي 8000 أنا طالب');
+  await page.locator('#expertSend').click();
+  await expect(page.locator('#expertMessages')).toContainText('تقسيم مبدئي لمبلغ 8,000 جنيه');
+  await page.locator('#backBtn').click();
+  await expect(page.locator('#screen .heading')).toHaveText('المزيد');
+});
+
+test('outings planner splits a budget and creates city-specific map searches', async ({ page }) => {
+  await page.locator('#tabbar [data-tab="more"]').click();
+  await page.locator('#screen [data-tab="outings"]').click();
+  await expect(page.locator('#screen .heading')).toContainText('فسحتك علينا');
+  await page.locator('#outingAmount').fill('1200');
+  await page.locator('#outingCity').selectOption('الإسكندرية');
+  await page.locator('#outingPeople').fill('3');
+  await page.locator('#outingType').selectOption('cafe');
+  await page.locator('#outingBuild').click();
+  await expect(page.locator('#outingResult')).toContainText('1,200');
+  await expect(page.locator('#outingResult')).toContainText('400 جنيه للفرد');
+  await expect(page.locator('#outingResult a').first()).toHaveAttribute('href', /الإسكندرية|%D8/);
+});
